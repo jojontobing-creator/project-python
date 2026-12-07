@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Panel Administrasi Sistem</h1>
+            <p class="page-subtitle">Pemantauan pengguna, katalog metode JST, dataset, dan log aktivitas sistem</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn btn-outline" href="/admin/users.html">Kelola Pengguna</a>
+            <a class="btn btn-outline" href="/admin/methods.html">Status Metode</a>
+            <a class="btn btn-primary" href="/admin/system-logs.html">Log Sistem</a>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div><div class="kpi-value" id="adm-users">-</div><div class="kpi-label">Pengguna Terdaftar</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-value" id="adm-methods">-</div><div class="kpi-label">Metode JST</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-value" id="adm-datasets">-</div><div class="kpi-label">Dataset</div></div></div>
+          <div class="kpi-card"><div><div class="kpi-value" id="adm-exps">-</div><div class="kpi-label">Total Eksperimen</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Log Sistem Terbaru</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Waktu</th><th>Level</th><th>Modul</th><th>Pesan</th></tr></thead>
+              <tbody id="adm-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('admin-dashboard', '<a href="/pages/dashboard.html">Home</a> / <strong>Panel Admin</strong>');
+      const sys = await JSTApi.get('/api/admin/system');
+      document.getElementById('adm-users').textContent = sys.users_count;
+      document.getElementById('adm-methods').textContent = sys.methods_count;
+      document.getElementById('adm-datasets').textContent = sys.datasets_count;
+      document.getElementById('adm-exps').textContent = sys.experiments_count;
+      document.getElementById('adm-logs-tbody').innerHTML = (sys.logs || []).slice(0, 15).map((l) => `
+        <tr><td>${l.created_at}</td><td><span class="badge ${l.level === 'ERROR' ? 'badge-danger' : 'badge-success'}">${l.level}</span></td><td><code>${l.module}</code></td><td>${l.message}</td></tr>`).join('');
+    });
+  </script>
+</body>
+</html>

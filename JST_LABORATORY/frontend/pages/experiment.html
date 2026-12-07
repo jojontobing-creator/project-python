@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jalankan Eksperimen JST — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Laboratorium Eksperimen JST</h1>
+            <p class="page-subtitle">Konfigurasi metode, arsitektur, hyperparameter, dan preprocessing lalu jalankan pelatihan</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Konfigurasi Eksperimen</div>
+          <div class="alert alert-info" id="method-desc-box">Memuat metode...</div>
+          <form id="experiment-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nama Eksperimen (Opsional)</label>
+                <input class="form-control" id="exp-name" placeholder="Otomatis jika dikosongkan">
+              </div>
+              <div class="form-group">
+                <label>Dataset</label>
+                <select class="form-control" id="exp-dataset"></select>
+              </div>
+              <div class="form-group">
+                <label>Metode JST (19 Metode)</label>
+                <select class="form-control" id="exp-method"></select>
+              </div>
+              <div class="form-group">
+                <label>Learning Rate (η)</label>
+                <input class="form-control" type="number" step="0.001" id="exp-lr" value="0.1">
+              </div>
+              <div class="form-group">
+                <label>Epoch Maksimum</label>
+                <input class="form-control" type="number" id="exp-epochs" value="200">
+              </div>
+              <div class="form-group">
+                <label>Neuron Hidden / Center RBFN</label>
+                <input class="form-control" id="exp-hidden" value="5" placeholder="contoh: 5 atau 8,4">
+              </div>
+              <div class="form-group">
+                <label>Fungsi Aktivasi Hidden</label>
+                <select class="form-control" id="exp-activation">
+                  <option value="sigmoid">Sigmoid</option>
+                  <option value="tanh">Tanh</option>
+                  <option value="relu">ReLU</option>
+                  <option value="linear">Linear</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Optimizer (MLP)</label>
+                <select class="form-control" id="exp-optimizer">
+                  <option value="adam">Adam</option>
+                  <option value="sgd">SGD</option>
+                  <option value="momentum">Momentum</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Normalisasi</label>
+                <select class="form-control" id="exp-scaler">
+                  <option value="zscore">Z-Score (Disarankan)</option>
+                  <option value="minmax_01">Min-Max [0, 1]</option>
+                  <option value="none">Tanpa Scaling</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Missing Value</label>
+                <select class="form-control" id="exp-missing">
+                  <option value="drop">Hapus Baris Kosong</option>
+                  <option value="mean">Imputasi Mean</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Random Seed</label>
+                <input class="form-control" type="number" id="exp-seed" value="42">
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit" id="run-exp-btn" style="margin-top:16px;">Jalankan Eksperimen JST</button>
+          </form>
+        </div>
+
+        <div id="exp-status-box"></div>
+
+        <div class="card" id="exp-preview-card" style="display:none;">
+          <div class="card-title">Hasil Visualisasi Cepat</div>
+          <div class="grid-2">
+            <div id="exp-arch-preview"></div>
+            <div class="chart-box-lg"><canvas id="exp-loss-preview"></canvas></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/charts.js"></script>
+  <script src="/assets/js/neuron-renderer.js"></script>
+  <script src="/assets/js/experiment.js"></script>
+</body>
+</html>

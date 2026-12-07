@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Perhitungan Neuron — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/neuron.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="calc-title">Detail Perhitungan Neuron</h1>
+            <p class="page-subtitle">Penelusuran langkah perhitungan numerik, rumus, substitusi, dan pembaruan bobot per epoch</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select class="form-control" id="calc-exp-select" style="min-width:240px;"></select>
+            <div class="epoch-nav">
+              <button class="epoch-btn" id="btn-prev-epoch">‹ Epoch</button>
+              <button class="epoch-btn active" id="btn-curr-epoch">Epoch 1 / 1</button>
+              <button class="epoch-btn" id="btn-next-epoch">Epoch ›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="trace">Trace Eksperimen</button>
+          <button class="tab-btn" data-tab="manual">Kalkulator Hitung Manual (Panduan JST)</button>
+        </div>
+
+        <!-- TAB 1: Experiment Trace Inspector (Matches Bottom Screen in Mockup) -->
+        <div id="tab-trace">
+          <div class="calc-top-grid">
+            <div class="card">
+              <div class="card-title">Visualisasi Neuron yang Dipilih</div>
+              <div id="calc-neuron-svg"></div>
+              <div id="selected-neuron-label" style="text-align:center;font-size:12px;color:#475569;margin-top:6px;">Klik neuron untuk melihat detail</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Langkah Perhitungan Feedforward</div>
+              <div class="step-list" id="calc-steps-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Rumus dan Substitusi</div>
+              <div class="formula-box">
+                <div class="formula-main" id="calc-formula-main">y = 1 / (1 + e^(-net))</div>
+              </div>
+              <div class="substitution-box" id="calc-substitution-text">-</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Hasil Perhitungan</div>
+              <div class="kv-list" id="calc-results-kv"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Update Bobot & Bias</div>
+              <div id="calc-weight-updates"></div>
+            </div>
+          </div>
+
+          <div class="calc-bottom-grid">
+            <div class="card">
+              <div class="card-title">Tabel Bobot Jaringan</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead id="calc-wt-head"></thead>
+                  <tbody id="calc-wt-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Grafik Aktivasi Neuron</div>
+              <div class="chart-legend" id="calc-traj-legend"></div>
+              <div class="chart-box"><canvas id="calc-neuron-act-chart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Detail Iterasi</div>
+              <div class="kv-list" id="calc-iter-kv"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Interactive Manual Panduan JST Calculator -->
+        <div id="tab-manual" style="display:none;">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">Kalkulator Contoh Hitung Manual (Sesuai Panduan_Lengkap_Perhitungan_Metode_JST.docx)</div>
+            <form id="manual-calc-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Metode JST</label>
+                  <select class="form-control" id="manual-method">
+                    <option value="perceptron">Perceptron (Bagian 3.2)</option>
+                    <option value="adaline">Adaline (Bagian 4.2)</option>
+                    <option value="mlp">MLP Backpropagation 2-1-1 (Bagian 5.2 & 5.3)</option>
+                    <option value="rbfn">RBFN Gaussian (Bagian 6.2)</option>
+                    <option value="lvq">LVQ1 Prototype (Bagian 7.2)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Vektor Input x (JSON Array)</label>
+                  <input class="form-control" id="manual-inputs" value="[1, 1]">
+                </div>
+                <div class="form-group">
+                  <label>Target t (Angka / Label Kelas)</label>
+                  <input class="form-control" id="manual-target" value="1">
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:12px;">
+                <label>Parameter Awal (Bobot, Bias, Learning Rate, Center/Prototype dalam JSON)</label>
+                <textarea class="form-control" id="manual-params" rows="2"></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit" style="margin-top:12px;">Hitung Langkah Manual</button>
+            </form>
+          </div>
+          <div class="card" id="manual-result-box">
+            <div style="color:#64748b;">Klik <strong>Hitung Langkah Manual</strong> untuk menelusuri rumus dan substitusi numerik sesuai buku panduan.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/charts.js"></script>
+  <script src="/assets/js/neuron-renderer.js"></script>
+  <script src="/assets/js/calculation.js"></script>
+</body>
+</html>

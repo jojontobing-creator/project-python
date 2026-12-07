@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Metode JST — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/neuron.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="md-title">Detail Metode JST</h1>
+            <p class="page-subtitle" id="md-desc"></p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a class="btn btn-outline" href="/pages/calculation.html">Buka Kalkulator Manual</a>
+            <a class="btn btn-primary" id="md-run-link" href="/pages/experiment.html">Jalankan Eksperimen</a>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Rumus Matematis Utama</div>
+            <div id="md-formulas" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Tahapan Pelatihan & Parameter Default</div>
+            <div class="step-list" id="md-steps" style="margin-bottom:14px;"></div>
+            <pre id="md-params" style="background:#f8fafc;padding:10px;border-radius:8px;font-size:12px;border:1px solid #e2e8f0;"></pre>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('methods', '<a href="/pages/methods.html">Metode JST</a> / <strong>Detail Metode</strong>');
+      const mId = JSTApi.getQueryParam('method') || 'mlp';
+      const data = await JSTApi.get(`/api/algorithms/${mId}/parameters`);
+      const m = data.method;
+      const spec = data.formula_spec;
+      document.getElementById('md-title').textContent = m.name;
+      document.getElementById('md-desc').textContent = spec.summary || m.short_desc;
+      document.getElementById('md-run-link').href = `/pages/experiment.html?method=${m.id}`;
+
+      document.getElementById('md-formulas').innerHTML = (spec.formulas || [])
+        .map((f) => `<div class="formula-box" style="text-align:left;margin:0;"><div style="font-size:12px;color:#64748b;margin-bottom:4px;">${f.label}</div><code>${f.latex}</code></div>`)
+        .join('');
+      document.getElementById('md-steps').innerHTML = (spec.steps || [])
+        .map((s, i) => `<div class="step-item"><span class="step-badge">${i + 1}</span><span>${s}</span></div>`)
+        .join('');
+      document.getElementById('md-params').textContent = JSON.stringify(m.default_params || {}, null, 2);
+    });
+  </script>
+</body>
+</html>

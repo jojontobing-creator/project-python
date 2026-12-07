@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preprocessing Data — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Preprocessing Data (Bebas Data Leakage)</h1>
+            <p class="page-subtitle">Pembersihan missing value, encoding target, pembagian stratified, dan standardisasi hanya dari data latih</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Pilih Dataset</label>
+              <select class="form-control" id="prep-dataset"></select>
+            </div>
+            <div class="form-group">
+              <label>Penanganan Missing Value</label>
+              <select class="form-control" id="prep-missing">
+                <option value="drop">Hapus baris kosong (Drop)</option>
+                <option value="mean">Imputasi Mean</option>
+                <option value="median">Imputasi Median</option>
+                <option value="zero">Isi 0</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Encoding Target</label>
+              <select class="form-control" id="prep-encoding">
+                <option value="label">Label Integer (0, 1, ...)</option>
+                <option value="bipolar">Bipolar (-1, +1)</option>
+                <option value="onehot">One-Hot Vector</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Normalisasi / Standardisasi (Train-only Fit)</label>
+              <select class="form-control" id="prep-scaler">
+                <option value="zscore">Z-Score Standardization</option>
+                <option value="minmax_01">Min-Max [0, 1]</option>
+                <option value="minmax_11">Min-Max [-1, 1]</option>
+                <option value="none">Tanpa Scaling</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-outline" id="btn-test-clean">1. Uji Cleaning</button>
+            <button class="btn btn-outline" id="btn-test-encode">2. Uji Encoding</button>
+            <button class="btn btn-primary" id="btn-test-scale">3. Uji Split & Scaling</button>
+          </div>
+        </div>
+        <div class="card" id="prep-output-card">
+          <div class="card-title">Hasil Simulasi Preprocessing</div>
+          <div id="prep-output-body" style="color:#64748b;">Pilih dataset dan klik salah satu tahap preprocessing di atas.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('preprocessing', '<a href="/pages/dashboard.html">Home</a> / <strong>Preprocessing</strong>');
+      const dsRes = await JSTApi.get('/api/datasets');
+      const sel = document.getElementById('prep-dataset');
+      sel.innerHTML = (dsRes.datasets || []).map((d) => `<option value="${d.id}">${d.name} (${d.row_count} baris)</option>`).join('');
+      const out = document.getElementById('prep-output-body');
+
+      document.getElementById('btn-test-clean').onclick = async () => {
+        try {
+          const res = await JSTApi.post('/api/preprocessing/clean', {
+            dataset_id: parseInt(sel.value, 10),
+            missing_strategy: document.getElementById('prep-missing').value,
+            drop_duplicates: true,
+          });
+          out.innerHTML = `<div class="alert alert-success">Baris awal: ${res.report.initial_rows} → Baris akhir: ${res.report.final_rows} (Dihapus: ${res.report.rows_removed}, Missing terdeteksi: ${res.report.missing_detected})</div><pre style="font-size:12px;overflow:auto;">${JSON.stringify(res.preview.slice(0, 5), null, 2)}</pre>`;
+        } catch (err) {
+          out.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+        }
+      };
+
+      document.getElementById('btn-test-encode').onclick = async () => {
+        try {
+          const res = await JSTApi.post('/api/preprocessing/encode', {
+            dataset_id: parseInt(sel.value, 10),
+            target_encoding: document.getElementById('prep-encoding').value,
+          });
+          out.innerHTML = `<div class="alert alert-info">Skema: <strong>${res.encoding.scheme}</strong> • Mapping: <code>${JSON.stringify(res.encoding.mapping)}</code></div><div>Contoh hasil: <code>${JSON.stringify(res.sample_encoded)}</code></div>`;
+        } catch (err) {
+          out.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+        }
+      };
+
+      document.getElementById('btn-test-scale').onclick = async () => {
+        try {
+          const res = await JSTApi.post('/api/preprocessing/scale', {
+            dataset_id: parseInt(sel.value, 10),
+            scaler_type: document.getElementById('prep-scaler').value,
+            train_ratio: 0.7,
+          });
+          out.innerHTML = `<div class="alert alert-success">Split: Train=${res.split_sizes.train}, Val=${res.split_sizes.val}, Test=${res.split_sizes.test} • Parameter scaler hanya dihitung dari data latih!</div><pre style="font-size:12px;overflow:auto;">${JSON.stringify({ scaler: res.scaler, sample_train_scaled: res.sample_train_scaled.slice(0, 5) }, null, 2)}</pre>`;
+        } catch (err) {
+          out.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+        }
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Metode JST — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div><h1 class="page-title">Katalog & Parameter Metode JST</h1></div>
+          <a class="btn btn-outline" href="/admin/dashboard.html">← Kembali ke Panel Admin</a>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Nama Metode</th><th>Kategori</th><th>Tugas</th><th>Parameter Default</th></tr></thead>
+              <tbody id="adm-methods-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('admin-dashboard', '<a href="/admin/dashboard.html">Admin</a> / <strong>Metode</strong>');
+      const data = await JSTApi.get('/api/algorithms/catalog');
+      document.getElementById('adm-methods-tbody').innerHTML = (data.methods || []).map((m) => `
+        <tr><td><code>${m.id}</code></td><td><strong>${m.name}</strong></td><td>${m.category}</td><td>${(m.tasks || []).join(', ')}</td><td><code>${JSON.stringify(m.default_params)}</code></td></tr>`).join('');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perbandingan Multi Metode — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Perbandingan Multi Metode JST</h1>
+            <p class="page-subtitle">Bandingkan akurasi, loss, konvergensi, dan panduan pemilihan metode (Bagian 8 Panduan JST)</p>
+          </div>
+          <button class="btn btn-primary" id="btn-run-compare">Bandingkan Eksperimen Terpilih</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Pilih Eksperimen untuk Dibandingkan</div>
+          <div id="cmp-checks" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card"><div class="card-title">Perbandingan Akurasi (%)</div><div class="chart-box-lg"><canvas id="cmp-acc-bar"></canvas></div></div>
+          <div class="card"><div class="card-title">Overlay Kurva Loss</div><div class="chart-box-lg"><canvas id="cmp-loss-line"></canvas></div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Tabel Perbandingan Hasil Eksperimen</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Metode</th><th>Dataset</th><th>Arsitektur</th><th>Epoch</th><th>Akurasi</th><th>Loss</th></tr></thead>
+              <tbody id="cmp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Panduan Perbandingan 5 Metode Utama (Bagian 8 Panduan JST)</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Metode</th><th>Tipe Target</th><th>Prinsip Belajar</th><th>Kelebihan</th><th>Batasan Utama</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Perceptron</strong></td><td>Label kelas</td><td>Update berdasarkan salah/benar</td><td>Sederhana, cepat</td><td>Batas keputusan linear</td></tr>
+                <tr><td><strong>Adaline</strong></td><td>Target numerik / bipolar</td><td>Minimasi error kuadrat (gradient descent)</td><td>Loss dapat dipantau</td><td>Model linear; sensitif skala &amp; η</td></tr>
+                <tr><td><strong>MLP</strong></td><td>Klasifikasi atau regresi</td><td>Forward + backpropagation</td><td>Mempelajari pola nonlinier</td><td>Perlu tuning &amp; kontrol overfitting</td></tr>
+                <tr><td><strong>RBFN</strong></td><td>Klasifikasi atau regresi</td><td>Basis radial Gaussian + bobot output</td><td>Respons lokal terhadap kedekatan</td><td>Pemilihan center &amp; sigma penting</td></tr>
+                <tr><td><strong>LVQ</strong></td><td>Label kelas</td><td>Prototype pemenang digeser</td><td>Intuitif berbasis jarak</td><td>Sensitif skala, prototype &amp; η</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/charts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('comparison', '<a href="/pages/dashboard.html">Home</a> / <strong>Perbandingan</strong>');
+      const exps = (await JSTApi.get('/api/experiments?limit=30')).experiments || [];
+      const host = document.getElementById('cmp-checks');
+      host.innerHTML = exps.map((e, i) => `
+        <label style="display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;cursor:pointer;font-size:12.5px;">
+          <input type="checkbox" class="cmp-cb" value="${e.id}" ${i < 3 ? 'checked' : ''}> #${e.id} ${e.method_name} (${e.dataset_name})
+        </label>`).join('');
+
+      async function doCompare() {
+        const ids = Array.from(document.querySelectorAll('.cmp-cb:checked')).map((c) => parseInt(c.value, 10));
+        if (!ids.length) return;
+        try {
+          const res = await JSTApi.post('/api/evaluation/compare', { experiment_ids: ids });
+          const rows = res.experiments || [];
+          document.getElementById('cmp-tbody').innerHTML = rows.map((r) => `
+            <tr>
+              <td>#${r.id}</td>
+              <td><strong>${r.method}</strong></td>
+              <td>${r.dataset}</td>
+              <td>${r.architecture}</td>
+              <td>${r.epochs_run}</td>
+              <td><strong>${r.accuracy !== null && r.accuracy !== undefined ? r.accuracy + '%' : '-'}</strong></td>
+              <td>${r.loss ?? '-'}</td>
+            </tr>`).join('');
+
+          JSTCharts.drawBarChart(
+            document.getElementById('cmp-acc-bar'),
+            rows.map((r) => r.method),
+            rows.map((r) => Number(r.accuracy || 0))
+          );
+          JSTCharts.drawLineChart(
+            document.getElementById('cmp-loss-line'),
+            (res.loss_comparison || []).map((s, idx) => ({ ...s, color: JSTCharts.palette[idx % JSTCharts.palette.length] }))
+          );
+        } catch (err) {
+          document.getElementById('cmp-tbody').innerHTML = `<tr><td colspan="7" style="color:#dc2626;">${err.message}</td></tr>`;
+        }
+      }
+
+      document.getElementById('btn-run-compare').addEventListener('click', doCompare);
+      await doCompare();
+    });
+  </script>
+</body>
+</html>

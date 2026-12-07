@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualisasi Pelatihan & Evaluasi — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Visualisasi Pelatihan & Evaluasi</h1>
+            <p class="page-subtitle">Kurva loss, akurasi, perubahan bobot, distribusi error, aktivasi neuron, dan confusion matrix</p>
+          </div>
+          <select class="form-control" id="vis-exp-select" style="min-width:260px;"></select>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Kurva Loss Pelatihan</div><div class="chart-box-lg"><canvas id="vis-loss"></canvas></div></div>
+          <div class="card"><div class="card-title">Kurva Akurasi</div><div class="chart-box-lg"><canvas id="vis-acc"></canvas></div></div>
+          <div class="card"><div class="card-title">Perubahan Bobot (ΔW)</div><div class="chart-box-lg"><canvas id="vis-dw"></canvas></div></div>
+          <div class="card"><div class="card-title">Aktivasi Neuron per Epoch</div><div class="chart-box-lg"><canvas id="vis-traj"></canvas></div></div>
+          <div class="card"><div class="card-title">Distribusi Error / Residual</div><div class="chart-box-lg"><canvas id="vis-err"></canvas></div></div>
+          <div class="card"><div class="card-title">Confusion Matrix & Metrik</div><div id="vis-metrics" style="margin-bottom:10px;"></div><div class="cm-wrap" id="vis-cm"></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/charts.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('visualization', '<a href="/pages/dashboard.html">Home</a> / <strong>Visualisasi</strong>');
+      const sel = document.getElementById('vis-exp-select');
+      const exps = (await JSTApi.get('/api/experiments?limit=30')).experiments || [];
+      sel.innerHTML = exps.map((e) => `<option value="${e.id}">#${e.id} ${e.method_name} — ${e.dataset_name}</option>`).join('');
+      const qId = JSTApi.getQueryParam('exp_id');
+      if (qId) sel.value = qId;
+
+      async function renderVis() {
+        if (!sel.value) return;
+        const exp = (await JSTApi.get(`/api/experiments/${sel.value}`)).experiment;
+        const vis = exp.result?.visualizations || {};
+        JSTCharts.drawLineChart(document.getElementById('vis-loss'), [
+          { label: 'Train', data: vis.loss_curve?.train_loss || [], color: '#1d6ce0' },
+          { label: 'Val', data: vis.loss_curve?.val_loss || [], color: '#f59e0b' },
+        ]);
+        JSTCharts.drawLineChart(document.getElementById('vis-acc'), [
+          { label: 'Train', data: vis.accuracy_curve?.train_acc || [], color: '#1d6ce0' },
+          { label: 'Val', data: vis.accuracy_curve?.val_acc || [], color: '#f59e0b' },
+        ], { yMin: 0, yMax: 1.05 });
+        JSTCharts.drawLineChart(document.getElementById('vis-dw'), [{ label: 'ΔW', data: vis.weight_delta?.delta_w || [], color: '#1d6ce0' }]);
+        const traj = Object.entries(vis.activations?.neuron_trajectories?.series || {}).map(([k, arr], idx) => ({
+          label: k, data: arr, color: JSTCharts.palette[idx % JSTCharts.palette.length]
+        }));
+        JSTCharts.drawLineChart(document.getElementById('vis-traj'), traj);
+        JSTCharts.drawHistogram(document.getElementById('vis-err'), vis.activations?.error_distribution, '#0891b2', 'Error');
+        JSTCharts.renderConfusionMatrix(document.getElementById('vis-cm'), vis.confusion_matrix);
+        document.getElementById('vis-metrics').innerHTML = Object.entries(exp.metrics || {})
+          .map(([k, v]) => `<span class="badge badge-primary" style="margin-right:6px;">${k}: ${v}</span>`)
+          .join('');
+      }
+      sel.addEventListener('change', renderVis);
+      await renderVis();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Laboratorium JST</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/neuron.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard Laboratorium JST</h1>
+            <p class="page-subtitle">Analisis, Visualisasi dan Eksperimen Jaringan Saraf Tiruan</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge badge-primary" id="active-exp-badge">Memuat model...</span>
+            <a class="btn btn-primary" href="/pages/experiment.html">+ Eksperimen Baru</a>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpi-methods">19</div>
+              <div class="kpi-label">Metode JST</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpi-datasets">0</div>
+              <div class="kpi-label">Dataset</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 6-6"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpi-experiments">0</div>
+              <div class="kpi-label">Eksperimen</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon emerald">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpi-best-acc">0%</div>
+              <div class="kpi-label">Akurasi Terbaik</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Main Visualization Mosaic -->
+        <section class="dashboard-grid">
+          <div class="card arch-card">
+            <div class="card-title">Arsitektur Jaringan Saraf Tiruan</div>
+            <div id="dash-arch-svg" style="flex:1;display:flex;align-items:center;justify-content:center;"></div>
+            <div class="bias-strip" id="dash-bias-strip"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Kurva Loss Pelatihan</div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#1d6ce0;"></span>Train Loss</span>
+              <span><span class="legend-dot" style="background:#f59e0b;"></span>Val Loss</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-loss"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Kurva Akurasi</div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#1d6ce0;"></span>Train Acc</span>
+              <span><span class="legend-dot" style="background:#f59e0b;"></span>Val Acc</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-acc"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Distribusi Error</div>
+            <div class="chart-box"><canvas id="chart-err-dist"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Confusion Matrix</div>
+            <div class="cm-wrap" id="dash-cm-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Perubahan Bobot</div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#1d6ce0;"></span>ΔW</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-delta-w"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Distribusi Aktivasi</div>
+            <div class="chart-box"><canvas id="chart-act-dist"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Recent Experiments Table -->
+        <section class="card">
+          <div class="card-title">
+            <span>Riwayat Eksperimen Terakhir</span>
+            <a href="/pages/history.html" style="font-size:12.5px;color:#1d6ce0;text-decoration:none;">Lihat Semua →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Metode</th>
+                  <th>Dataset</th>
+                  <th>Arsitektur</th>
+                  <th>Epoch</th>
+                  <th>Akurasi</th>
+                  <th>Loss</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dash-history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/charts.js"></script>
+  <script src="/assets/js/neuron-renderer.js"></script>
+  <script src="/assets/js/dashboard.js"></script>
+</body>
+</html>

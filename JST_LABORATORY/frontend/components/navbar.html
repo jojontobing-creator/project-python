@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" id="sidebar-toggle" type="button" title="Toggle Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="breadcrumb" id="topbar-breadcrumb">
+      <span>JST Laboratory</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" id="notif-btn" type="button" title="Log & Notifikasi">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-dot"></span>
+    </button>
+    <button class="user-pill" id="user-pill" type="button">
+      <span class="avatar" id="user-initials">AD</span>
+      <span id="user-fullname">Administrator</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="topbar-dropdown" id="notif-dropdown">
+      <div class="dropdown-header">Aktivitas Terbaru</div>
+      <div id="notif-list" style="max-height:220px;overflow-y:auto;font-size:12px;color:#475569;padding:4px 6px;">Memuat aktivitas...</div>
+      <a class="dropdown-item" href="/admin/system-logs.html" style="border-top:1px solid #f1f5f9;margin-top:4px;color:#1d6ce0;font-weight:600;">Lihat Semua Log →</a>
+    </div>
+
+    <div class="topbar-dropdown" id="user-dropdown" style="width:210px;">
+      <div class="dropdown-header" id="user-role-label">Akun: Administrator</div>
+      <a class="dropdown-item" href="/pages/history.html">Riwayat Eksperimen</a>
+      <a class="dropdown-item" href="/admin/dashboard.html">Panel Admin</a>
+      <a class="dropdown-item" href="/pages/login.html" id="login-switch-link">Login / Ganti Akun</a>
+      <button class="dropdown-item" id="logout-btn" type="button" style="color:#dc2626;display:none;">Keluar (Logout)</button>
+    </div>
+  </div>
+</header>

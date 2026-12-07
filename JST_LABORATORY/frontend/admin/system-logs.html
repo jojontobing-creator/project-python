@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Sistem — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div><h1 class="page-title">Log Aktivitas Sistem</h1></div>
+          <a class="btn btn-outline" href="/admin/dashboard.html">← Kembali ke Panel Admin</a>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Waktu</th><th>Level</th><th>Modul</th><th>Pesan</th></tr></thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('admin-dashboard', '<a href="/admin/dashboard.html">Admin</a> / <strong>Log Sistem</strong>');
+      const sys = await JSTApi.get('/api/admin/system');
+      document.getElementById('logs-tbody').innerHTML = (sys.logs || []).map((l) => `
+        <tr><td>${l.id}</td><td>${l.created_at}</td><td><span class="badge ${l.level === 'ERROR' ? 'badge-danger' : 'badge-success'}">${l.level}</span></td><td><code>${l.module}</code></td><td>${l.message}</td></tr>`).join('');
+    });
+  </script>
+</body>
+</html>

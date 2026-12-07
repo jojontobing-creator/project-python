@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Neuron & Simulasi Prediksi — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/neuron.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Arsitektur Neuron & Uji Prediksi</h1>
+            <p class="page-subtitle">Inspeksi topologi jaringan, bobot koneksi, bias per layer, serta simulasi inferensi data baru</p>
+          </div>
+          <select class="form-control" id="arch-exp-select" style="min-width:260px;"></select>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Diagram Topologi Jaringan</div>
+            <div id="arch-svg-host"></div>
+            <div class="bias-strip" id="arch-bias-strip"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Uji Prediksi Data Baru</div>
+            <div class="form-group">
+              <label>Masukkan vektor fitur (pisahkan dengan koma, sesuai jumlah input)</label>
+              <input class="form-control" id="pred-input-vec" placeholder="contoh: 5.1, 3.5, 1.4, 0.2">
+            </div>
+            <button class="btn btn-primary" id="btn-run-pred" style="margin-top:10px;">Prediksi Sekarang</button>
+            <div id="pred-result-box" style="margin-top:12px;"></div>
+            <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;">
+            <div class="card-title">Ringkasan Lapisan</div>
+            <div id="layer-summary-box"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/neuron-renderer.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('architecture', '<a href="/pages/dashboard.html">Home</a> / <strong>Arsitektur Neuron</strong>');
+      const sel = document.getElementById('arch-exp-select');
+      const exps = (await JSTApi.get('/api/experiments?limit=30')).experiments || [];
+      sel.innerHTML = exps.map((e) => `<option value="${e.id}">#${e.id} ${e.method_name} (${e.architecture})</option>`).join('');
+
+      async function loadArch() {
+        if (!sel.value) return;
+        const data = await JSTApi.get(`/api/calculations/experiment/${sel.value}/neurons`);
+        const g = data.architecture_graph;
+        NeuronRenderer.render(document.getElementById('arch-svg-host'), g, {
+          width: 540,
+          height: 340,
+          biasContainer: document.getElementById('arch-bias-strip'),
+          onSelect: (nid) => {
+            window.location.href = `/pages/calculation.html?exp_id=${sel.value}&neuron=${encodeURIComponent(nid)}`;
+          },
+        });
+        const inputLayer = g?.layers?.[0];
+        if (inputLayer) {
+          document.getElementById('pred-input-vec').value = Array(inputLayer.neurons).fill('0.5').join(', ');
+        }
+        document.getElementById('layer-summary-box').innerHTML = (g?.layers || [])
+          .map((l) => `<div class="kv-row"><span class="kv-label">${l.name}</span><span class="kv-val">${l.neurons} neuron ${l.mean_bias !== null ? '(b=' + l.mean_bias + ')' : ''}</span></div>`)
+          .join('');
+      }
+
+      document.getElementById('btn-run-pred').onclick = async () => {
+        try {
+          const vec = document.getElementById('pred-input-vec').value.split(',').map((s) => parseFloat(s.trim())).filter((n) => !isNaN(n));
+          const res = await JSTApi.post('/api/experiments/predict', { experiment_id: parseInt(sel.value, 10), inputs: [vec] });
+          const predVal = Array.isArray(res.predictions[0]) ? JSON.stringify(res.predictions[0]) : res.predictions[0];
+          document.getElementById('pred-result-box').innerHTML = `<div class="alert alert-success">Hasil Prediksi Model: <strong>${predVal}</strong></div>`;
+        } catch (err) {
+          document.getElementById('pred-result-box').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+        }
+      };
+
+      sel.addEventListener('change', loadArch);
+      await loadArch();
+    });
+  </script>
+</body>
+</html>

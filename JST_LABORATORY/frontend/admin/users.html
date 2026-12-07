@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Pengguna — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div><h1 class="page-title">Manajemen Pengguna</h1><p class="page-subtitle">Daftar akun peneliti dan administrator</p></div>
+          <a class="btn btn-outline" href="/admin/dashboard.html">← Kembali ke Panel Admin</a>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Username</th><th>Nama Lengkap</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('admin-dashboard', '<a href="/admin/dashboard.html">Admin</a> / <strong>Pengguna</strong>');
+      const data = await JSTApi.get('/api/admin/users');
+      document.getElementById('users-tbody').innerHTML = (data.users || []).map((u) => `
+        <tr><td>${u.id}</td><td><strong>${u.username}</strong></td><td>${u.full_name}</td><td>${u.email}</td><td><span class="badge badge-primary">${u.role}</span></td><td><span class="badge badge-success">${u.is_active ? 'Aktif' : 'Nonaktif'}</span></td></tr>`).join('');
+    });
+  </script>
+</body>
+</html>

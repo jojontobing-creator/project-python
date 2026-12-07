@@ -1,0 +1,192 @@
+/* Neuron Calculation Inspector & SVG Renderer Styles */
+.epoch-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: var(--shadow-card);
+}
+
+.epoch-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.epoch-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.epoch-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.epoch-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.calc-top-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 1.25fr 0.9fr 0.95fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.calc-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.4fr 0.7fr;
+  gap: 14px;
+}
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.step-item:hover, .step-item.active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+
+.step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.formula-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.formula-main {
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  font-size: 19px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.substitution-box {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.kv-row:last-child {
+  border-bottom: none;
+}
+
+.kv-label {
+  color: var(--text-muted);
+}
+
+.kv-val {
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.update-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 16px 1fr;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed #f1f5f9;
+}
+
+.update-arrow {
+  color: var(--primary);
+  font-weight: 700;
+  text-align: center;
+}
+
+.converged-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.neuron-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.neuron-node {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.neuron-node:hover {
+  filter: brightness(1.07);
+}

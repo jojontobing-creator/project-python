@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan & Checklist Penelitian — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Ekspor Laporan & Checklist Penelitian</h1>
+            <p class="page-subtitle">Unduh laporan lengkap PDF & Excel (.xlsx) serta checklist penyusunan penelitian (Bagian 9 Panduan JST)</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">Ekspor Laporan Eksperimen</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Nama Eksperimen</th><th>Metode</th><th>Dataset</th><th>Arsitektur</th><th>Akurasi</th><th>Unduh</th></tr></thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Checklist Penyusunan Penelitian JST (Panduan Bagian 9)</div>
+          <div class="grid-2" style="gap:8px;font-size:13px;">
+            <label><input type="checkbox" checked> Masalah penelitian dan tujuan prediksi/klasifikasi dinyatakan spesifik.</label>
+            <label><input type="checkbox" checked> Sumber dataset, jumlah data, fitur, dan target dicantumkan.</label>
+            <label><input type="checkbox" checked> Penanganan data kosong dan duplikasi dijelaskan.</label>
+            <label><input type="checkbox" checked> Pembagian train/validation/test dapat direproduksi (seed tersimpan).</label>
+            <label><input type="checkbox" checked> Normalisasi hanya dipelajari dari data latih (anti data leakage).</label>
+            <label><input type="checkbox" checked> Arsitektur dan seluruh hiperparameter dilaporkan.</label>
+            <label><input type="checkbox" checked> Proses pelatihan, rumus loss, dan aturan update sesuai metode.</label>
+            <label><input type="checkbox" checked> Metrik evaluasi &amp; confusion matrix disertakan lengkap.</label>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/reports.js"></script>
+</body>
+</html>

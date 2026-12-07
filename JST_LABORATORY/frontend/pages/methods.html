@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Metode JST — JST Laboratory</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-host"></div>
+    <div class="main-wrap">
+      <div id="navbar-host"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Katalog 19 Metode JST</h1>
+            <p class="page-subtitle">Metode konvensional (Panduan JST), unsupervised, deep learning, dan hybrid</p>
+          </div>
+          <select class="form-control" id="cat-filter" style="min-width:220px;">
+            <option value="all">Semua Kategori</option>
+            <option value="Konvensional">Konvensional</option>
+            <option value="Unsupervised / Asosiatif">Unsupervised / Asosiatif</option>
+            <option value="Deep Learning">Deep Learning</option>
+            <option value="Hybrid / Cepat">Hybrid / Cepat</option>
+          </select>
+        </div>
+        <div class="method-grid" id="methods-grid"></div>
+      </main>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await JSTApi.initLayout('methods', '<a href="/pages/dashboard.html">Home</a> / <strong>Metode JST</strong>');
+      const data = await JSTApi.get('/api/algorithms/catalog');
+      const all = data.methods || [];
+      const grid = document.getElementById('methods-grid');
+      const filterEl = document.getElementById('cat-filter');
+
+      function render() {
+        const cat = filterEl.value;
+        const list = cat === 'all' ? all : all.filter((m) => m.category === cat);
+        grid.innerHTML = list.map((m) => `
+          <div class="card method-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="badge badge-primary">${m.category}</span>
+                ${m.guide_core ? '<span class="badge badge-success">Panduan JST</span>' : ''}
+              </div>
+              <h3 style="font-size:16px;margin-bottom:6px;">${m.name}</h3>
+              <p style="font-size:12.5px;color:#475569;">${m.short_desc}</p>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <a class="btn btn-primary btn-sm" href="/pages/experiment.html?method=${m.id}">Jalankan</a>
+              <a class="btn btn-outline btn-sm" href="/pages/method-detail.html?method=${m.id}">Rumus & Tahapan</a>
+            </div>
+          </div>`).join('');
+      }
+      filterEl.addEventListener('change', render);
+      render();
+    });
+  </script>
+</body>
+</html>
